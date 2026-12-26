@@ -6746,13 +6746,13 @@
   </div>
 
   <script>
-    var CONFIG = { SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxPfBGEeIvAuzwtQ_Ud6NqwsxUD4njfYlg-ced995a4gwu5wDBMovZqlkhqzd7mn4pEbQ/exec", GOOGLE_CLIENT_ID: "171261874899-4biajfb8vch57ne77pghb2bmpb06g8ad.apps.googleusercontent.com" };
+    var CONFIG = { SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyRtXGjSjnJjXz0VLn0lzJd9sxzlTOAoWo6C8zuOOzdWi6ZW4exEz7BEB3KNt3s_EgEjg/exec", GOOGLE_CLIENT_ID: "171261874899-4biajfb8vch57ne77pghb2bmpb06g8ad.apps.googleusercontent.com" };
 
 
 
 
 
-    var BILLING_API_URL = "https://script.google.com/macros/s/AKfycbz5NTeQR-ut5rhpLQnyZ-pdekcbziaXN53o5pzSCZZ5iIkDLoKpq9-5Q2ostI4xFJcs/exec";
+    var BILLING_API_URL = "https://script.google.com/macros/s/AKfycbzJJuep-ubfCwBJgkojZ62tpoVHfjar6o8X-_P1KNhHNA4eK8QXpnzpBP-8QsNpjMD0/exec";
     var UDHAR_API_URL = "https://script.google.com/macros/s/AKfycbwDups6fnYNXExOrsnAmwW1U94J8KUGG0O6W8nH8_-3OVf93etlCfVHl-2AJVDXXaZ6/exec"; 
     var UPI_CONFIG = { merchantUPI: "paytm.s1nz6ut@pty", merchantName: "Rakesh Kirana", merchantCode: "" };
     var paymentSettings = { upi: true, card: true, cod: true, razorpay: true, payLater: true, currentLocation: false, otherAddress: true, mainAddress: false, scheduleItem: false }; 
@@ -11359,6 +11359,7 @@ var SS = (function () {
           }
           var items = d.data.map(function (row) {
             return {
+              id: row['Product ID'],
               name: row['Product Name'],
               barcode: row['Barcode'],
               stock: row['Opening Stock']
@@ -11378,6 +11379,8 @@ var SS = (function () {
         else { qty = Number(raw); if (isNaN(qty)) qty = 0; }
         var bc = _oosNorm(it.barcode);
         var nm = _oosNorm(it.name);
+        var pid = _oosNorm(it.id);
+        if (pid) map['id:' + pid] = qty;
         if (bc) map['bc:' + bc] = qty;
         if (nm) map['nm:' + nm] = qty;
       });
@@ -11401,6 +11404,11 @@ var SS = (function () {
 
     function getStockQty(p) {
       if (!stockLoaded || !p) return null;
+      // Billing Product ID linked hai to sirf ID se match (naam/barcode se kabhi nahi)
+      var bid = _oosNorm(p.billingId);
+      if (bid) {
+        return Object.prototype.hasOwnProperty.call(stockMap, 'id:' + bid) ? stockMap['id:' + bid] : null;
+      }
       var keys = [];
       if (p.barcode) keys.push('bc:' + _oosNorm(p.barcode));
       [p.name, p.name_en, p.name_hi].forEach(function (n) {
